@@ -587,6 +587,7 @@ CODE AND TASKS:
         const replyText = parts.filter(part => part && typeof part.text === 'string').map(part => part.text).join('\n').trim();
         if (replyText) {
           // Only the explicit separator creates another bubble; normal newlines stay together.
+          updateDakshinaMood(replyText);
           const bubbles = replyText.split(/\s*---MESSAGE---\s*/).map(message => message.trim()).filter(Boolean);
           await deliverAssistantBubbles(currentChat, bubbles);
           statusAfterRequest = 'Ready · Shared model: ' + modelUsed + (modelUsed !== MODEL_NAME ? ' (backup)' : '');
