@@ -93,7 +93,6 @@
     #mood-effects { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 15; }
     .mood-particle { position: absolute; bottom: 10px; opacity: 0; font-size: 1.65rem; filter: drop-shadow(0 3px 8px rgba(0,0,0,.25)); animation: mood-float 3.2s ease-out forwards; }
     @keyframes mood-float { 0% { transform: translate3d(0,0,0) rotate(-12deg) scale(.65); opacity: 0; } 12% { opacity: 1; } 80% { opacity: .9; } 100% { transform: translate3d(18px,-230px,0) rotate(18deg) scale(1.2); opacity: 0; } }
-    #music-player-panel iframe { display: block; border: 0; border-radius: 12px; width: 100%; height: 152px; }
     @media (prefers-reduced-motion: reduce) { .mood-particle { animation-duration: .01ms; } #mood-meter-fill { transition: none; } }
     @media (max-width: 640px) {
       #sidebar { position: absolute; inset: 0 auto 0 0; height: 100%; box-shadow: 12px 0 30px rgba(0,0,0,.2); }
@@ -139,7 +138,6 @@
       </div>
       <div class="flex items-center gap-3">
         <button type="button" onclick="deleteCurrentChat()" class="p-2 rounded-lg hover:bg-rose-500/20 text-rose-200 transition" aria-label="Delete current chat" title="Delete chat"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
-        <button type="button" onclick="toggleMusicPlayer()" class="p-2 rounded-lg hover:bg-white/10 text-sky-200 transition" aria-label="Toggle Dakshina music" title="Dakshina vibe music"><i class="fa-solid fa-music" aria-hidden="true"></i></button>
         <span id="connection-status" class="text-xs text-sky-200/80" role="status">Ready</span>
       </div>
     </header>
@@ -154,14 +152,6 @@
         <div class="mood-track" role="meter" aria-label="Dakshina happy meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="58" id="mood-meter-track"><div id="mood-meter-fill"></div></div>
       </div>
       <span class="text-[10px] text-sky-200/50">vibe meter</span>
-    </section>
-    <section id="music-player-panel" class="hidden mx-4 mt-2 mb-1 rounded-xl glass-panel p-2" aria-label="Dakshina background music">
-      <div class="flex items-center justify-between px-1 pb-2">
-        <span class="text-xs text-sky-100 font-medium">🎧 instrumental background vibes</span>
-        <button type="button" onclick="toggleMusicPlayer()" class="text-xs text-sky-200 hover:text-white" aria-label="Close music player">close ✕</button>
-      </div>
-      <iframe title="Spotify instrumental background playlist" src="https://open.spotify.com/embed/playlist/37i9dQZF1DX16doZpno3Aw?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      <a class="block text-[11px] text-sky-200 underline mt-2 px-1" href="https://open.spotify.com/playlist/37i9dQZF1DX16doZpno3Aw" target="_blank" rel="noopener noreferrer">open playlist in Spotify</a>
     </section>
     <div id="messages-container" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6" aria-live="polite" aria-label="Conversation"></div>
 
@@ -472,15 +462,10 @@ CODE AND TASKS:
     let dakshinaMoodScore = 58;
     let dakshinaMood = 'neutral';
 
-    function toggleMusicPlayer() {
-      const panel = document.getElementById('music-player-panel');
-      if (panel) panel.classList.toggle('hidden');
-    }
-
     function spawnMoodParticles(kind) {
       const layer = document.getElementById('mood-effects');
       if (!layer) return;
-      const symbols = kind === 'angry' ? ['🔥', '🔥', '💢'] : ['💗', '❤️', '💖', '💕'];
+      const symbols = kind === 'angry' ? ['🔥', '💢', '😤', '💀'] : kind === 'happy' ? ['💗', '❤️', '😭', '✨', '🫶', '💖'] : ['😭', '💀', '✨', '🫠', '🤨', '👀'];
       for (let i = 0; i < 7; i += 1) {
         const particle = document.createElement('span');
         particle.className = 'mood-particle';
@@ -522,7 +507,7 @@ CODE AND TASKS:
       if (label) label.textContent = (dakshinaMood === 'angry' ? 'a little annoyed' : dakshinaMood === 'happy' ? 'feeling happy' : 'chilling') + ' · ' + dakshinaMoodScore + '%';
       if (face) face.textContent = dakshinaMood === 'angry' ? '😤' : dakshinaMood === 'happy' ? '🥰' : '🙂';
       if (track) track.setAttribute('aria-valuenow', String(dakshinaMoodScore));
-      if (dakshinaMood === 'angry' || dakshinaMood === 'happy') spawnMoodParticles(dakshinaMood);
+      spawnMoodParticles(dakshinaMood);
     }
 
     function naturalTypingPause(text) {
