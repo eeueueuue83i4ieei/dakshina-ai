@@ -4,6 +4,7 @@ const RATE_LIMIT = 8;
 const MAX_REQUEST_CHARS = 10 * 1024 * 1024;
 const MAX_IMAGE_BASE64_CHARS = 8 * 1024 * 1024;
 const MAX_OUTPUT_BASE64_CHARS = 12 * 1024 * 1024;
+const MAX_OUTPUT_BASE64_CHARS = 12 * 1024 * 1024;
 const buckets = new Map();
 
 function json(payload, status = 200, headers = {}) {
