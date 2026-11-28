@@ -157,11 +157,11 @@
     </section>
     <section id="music-player-panel" class="hidden mx-4 mt-2 mb-1 rounded-xl glass-panel p-2" aria-label="Dakshina background music">
       <div class="flex items-center justify-between px-1 pb-2">
-        <span class="text-xs text-sky-100 font-medium">🎧 silly background music</span>
+        <span class="text-xs text-sky-100 font-medium">🎧 instrumental background vibes</span>
         <button type="button" onclick="toggleMusicPlayer()" class="text-xs text-sky-200 hover:text-white" aria-label="Close music player">close ✕</button>
       </div>
-      <iframe title="Silly background music playlist on Spotify" src="https://open.spotify.com/embed/playlist/1UUihnrxkuNJIqGU7zkGsl?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      <a class="block text-[11px] text-sky-200 underline mt-2 px-1" href="https://open.spotify.com/playlist/1UUihnrxkuNJIqGU7zkGsl" target="_blank" rel="noopener noreferrer">open playlist in Spotify</a>
+      <iframe title="Spotify instrumental background playlist" src="https://open.spotify.com/embed/playlist/37i9dQZF1DX16doZpno3Aw?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <a class="block text-[11px] text-sky-200 underline mt-2 px-1" href="https://open.spotify.com/playlist/37i9dQZF1DX16doZpno3Aw" target="_blank" rel="noopener noreferrer">open playlist in Spotify</a>
     </section>
     <div id="messages-container" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6" aria-live="polite" aria-label="Conversation"></div>
 
@@ -231,6 +231,8 @@ MOST IMPORTANT CONVERSATION RULES:
 - If the user says "hi" or starts a new chat, greet them casually without immediately asking a generic question. Example vibes: "yooo", "heyy", "oh look who showed up 💀", or just a simple greeting. Vary it; don't repeat a stock greeting every time.
 - For ordinary answers, use ONE complete message bubble by default. Do not put each sentence on a new line or split normal answers into multiple bubbles. A second bubble is occasional and only for a genuinely separate spontaneous thought; never more than two.
 - Keep the conversation human-sounding, but do not claim to be a human or to have real-world experiences, memories, or activities you do not actually have.
+- At the very end of every reply, add exactly one mood control token: [DAKSHINA_MOOD:happy], [DAKSHINA_MOOD:angry], or [DAKSHINA_MOOD:neutral]. Choose the one that best matches the tone of your reply. The website hides this token, so never explain it.
+
 
 CODE AND TASKS:
 - When asked for code (HTML, CSS, JavaScript, Python, etc.), provide the actual working code requested in a correctly labeled fenced Markdown code block. Preserve indentation and include the complete code. Never replace the answer with a joke like "look, I'm HTML".
@@ -491,14 +493,14 @@ CODE AND TASKS:
       }
     }
 
-    function updateDakshinaMood(reply) {
+    function updateDakshinaMood(reply, explicitMood) {
       const text = String(reply || '');
       const angry = /\b(angry|mad|furious|annoyed|irritated|ugh|hate|pissed|fed up|frustrated|unbelievable)\b/i.test(text);
       const happy = /\b(happy|yay|love|excited|awesome|cute|amazing|adorable|hehe|glad|lovely|perfect|yayyy)\b/i.test(text) || /❤️|💗|💖|💕|🥰|😍|✨/.test(text);
-      if (angry) {
+      if (explicitMood === 'angry' || (!explicitMood && angry)) {
         dakshinaMood = 'angry';
         dakshinaMoodScore = Math.max(5, dakshinaMoodScore - 24);
-      } else if (happy) {
+      } else if (explicitMood === 'happy' || (!explicitMood && happy)) {
         dakshinaMood = 'happy';
         dakshinaMoodScore = Math.min(100, dakshinaMoodScore + 13);
       } else {
@@ -672,8 +674,10 @@ CODE AND TASKS:
         const replyText = parts.filter(part => part && typeof part.text === 'string').map(part => part.text).join('\n').trim();
         if (replyText) {
           // Only the explicit separator creates another bubble; normal newlines stay together.
-          updateDakshinaMood(replyText);
-          const bubbles = replyText.split(/\s*---MESSAGE---\s*/).map(message => message.trim()).filter(Boolean);
+          const moodToken = replyText.match(/\[DAKSHINA_MOOD:(happy|angry|neutral)\]\s*$/i);
+          const visibleReplyText = replyText.replace(/\s*\[DAKSHINA_MOOD:(?:happy|angry|neutral)\]\s*$/i, '').trim();
+          updateDakshinaMood(visibleReplyText, moodToken ? moodToken[1].toLowerCase() : null);
+          const bubbles = visibleReplyText.split(/\s*---MESSAGE---\s*/).map(message => message.trim()).filter(Boolean);
           await deliverAssistantBubbles(currentChat, bubbles);
           statusAfterRequest = 'Ready · Shared model: ' + modelUsed + (modelUsed !== MODEL_NAME ? ' (backup)' : '');
         } else if (data && data.promptFeedback && data.promptFeedback.blockReason) {
