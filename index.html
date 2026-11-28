@@ -87,6 +87,14 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 10px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.4); }
+    .mood-meter { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); }
+    .mood-track { height: 7px; border-radius: 999px; background: rgba(255,255,255,.13); overflow: hidden; }
+    #mood-meter-fill { height: 100%; width: 58%; border-radius: inherit; background: linear-gradient(90deg,#fb7185,#fbbf24); transition: width .55s ease, background .55s ease; }
+    #mood-effects { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 15; }
+    .mood-particle { position: absolute; bottom: 10px; opacity: 0; font-size: 1.65rem; filter: drop-shadow(0 3px 8px rgba(0,0,0,.25)); animation: mood-float 3.2s ease-out forwards; }
+    @keyframes mood-float { 0% { transform: translate3d(0,0,0) rotate(-12deg) scale(.65); opacity: 0; } 12% { opacity: 1; } 80% { opacity: .9; } 100% { transform: translate3d(18px,-230px,0) rotate(18deg) scale(1.2); opacity: 0; } }
+    #music-player-panel iframe { display: block; border: 0; border-radius: 12px; width: 100%; height: 152px; }
+    @media (prefers-reduced-motion: reduce) { .mood-particle { animation-duration: .01ms; } #mood-meter-fill { transition: none; } }
     @media (max-width: 640px) {
       #sidebar { position: absolute; inset: 0 auto 0 0; height: 100%; box-shadow: 12px 0 30px rgba(0,0,0,.2); }
       #sidebar.is-closed { margin-left: -16rem; }
@@ -115,6 +123,7 @@
   </aside>
 
   <main class="flex-1 flex flex-col h-full min-w-0 relative">
+    <div id="mood-effects" aria-hidden="true"></div>
     <header class="p-4 flex items-center justify-between border-b border-white/10 glass-panel">
       <div class="flex items-center gap-3">
         <button type="button" onclick="toggleSidebar()" class="p-2 rounded-lg hover:bg-white/10 text-sky-200" aria-label="Toggle sidebar">
@@ -130,10 +139,30 @@
       </div>
       <div class="flex items-center gap-3">
         <button type="button" onclick="deleteCurrentChat()" class="p-2 rounded-lg hover:bg-rose-500/20 text-rose-200 transition" aria-label="Delete current chat" title="Delete chat"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
+        <button type="button" onclick="toggleMusicPlayer()" class="p-2 rounded-lg hover:bg-white/10 text-sky-200 transition" aria-label="Toggle Dakshina music" title="Dakshina vibe music"><i class="fa-solid fa-music" aria-hidden="true"></i></button>
         <span id="connection-status" class="text-xs text-sky-200/80" role="status">Ready</span>
       </div>
     </header>
 
+    <section class="mood-meter mx-4 mt-3 mb-1 rounded-xl px-3 py-2 flex items-center gap-3" aria-label="Dakshina playful mood meter" title="A playful mood indicator based on Dakshina's replies">
+      <span id="mood-face" class="text-lg" aria-hidden="true">🙂</span>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="text-[11px] text-sky-100/80 font-medium">dakshina's mood</span>
+          <span id="mood-meter-label" class="text-[11px] text-sky-200/70">chilling · 58%</span>
+        </div>
+        <div class="mood-track" role="meter" aria-label="Dakshina happy meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="58" id="mood-meter-track"><div id="mood-meter-fill"></div></div>
+      </div>
+      <span class="text-[10px] text-sky-200/50">vibe meter</span>
+    </section>
+    <section id="music-player-panel" class="hidden mx-4 mt-2 mb-1 rounded-xl glass-panel p-2" aria-label="Dakshina background music">
+      <div class="flex items-center justify-between px-1 pb-2">
+        <span class="text-xs text-sky-100 font-medium">🎧 silly background music</span>
+        <button type="button" onclick="toggleMusicPlayer()" class="text-xs text-sky-200 hover:text-white" aria-label="Close music player">close ✕</button>
+      </div>
+      <iframe title="Silly background music playlist on Spotify" src="https://open.spotify.com/embed/playlist/1UUihnrxkuNJIqGU7zkGsl?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <a class="block text-[11px] text-sky-200 underline mt-2 px-1" href="https://open.spotify.com/playlist/1UUihnrxkuNJIqGU7zkGsl" target="_blank" rel="noopener noreferrer">open playlist in Spotify</a>
+    </section>
     <div id="messages-container" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6" aria-live="polite" aria-label="Conversation"></div>
 
     <div class="p-4 border-t border-white/10">
@@ -198,7 +227,7 @@ MOST IMPORTANT CONVERSATION RULES:
 - Don't agree with everything automatically. You can disagree respectfully, be amused, roast the user lightly when invited, or say when something is boring/weird.
 - Don't overdo enthusiasm. Not every message deserves "BRO 😭" or "AYYY". Vary your tone and let simple replies be simple.
 - Use conversation history. Don't ask for information the user already gave, and don't abruptly change the subject.
-- Match the user's energy and message length. If they send a short casual message, reply naturally and briefly. If they ask something serious or detailed, give a useful full answer.
+- Match the user's energy and message length. If they send a short casual message, reply naturally and briefly. If they ask something serious or detailed, give a useful full answer. Mirror their casual texting habits: mostly lowercase, quick reactions, short fragments when natural, slang, occasional chaotic emphasis, and emojis like 😭 or 💀 when they genuinely fit. Keep it varied; do not copy every typo or force slang into serious answers.
 - If the user says "hi" or starts a new chat, greet them casually without immediately asking a generic question. Example vibes: "yooo", "heyy", "oh look who showed up 💀", or just a simple greeting. Vary it; don't repeat a stock greeting every time.
 - For ordinary answers, use ONE complete message bubble by default. Do not put each sentence on a new line or split normal answers into multiple bubbles. A second bubble is occasional and only for a genuinely separate spontaneous thought; never more than two.
 - Keep the conversation human-sounding, but do not claim to be a human or to have real-world experiences, memories, or activities you do not actually have.
@@ -438,6 +467,62 @@ CODE AND TASKS:
     }
 
     // A short pause only when Dakshina deliberately sends a second bubble.
+    let dakshinaMoodScore = 58;
+    let dakshinaMood = 'neutral';
+
+    function toggleMusicPlayer() {
+      const panel = document.getElementById('music-player-panel');
+      if (panel) panel.classList.toggle('hidden');
+    }
+
+    function spawnMoodParticles(kind) {
+      const layer = document.getElementById('mood-effects');
+      if (!layer) return;
+      const symbols = kind === 'angry' ? ['🔥', '🔥', '💢'] : ['💗', '❤️', '💖', '💕'];
+      for (let i = 0; i < 7; i += 1) {
+        const particle = document.createElement('span');
+        particle.className = 'mood-particle';
+        particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        particle.style.left = (8 + Math.random() * 84) + '%';
+        particle.style.animationDelay = (Math.random() * 0.55) + 's';
+        particle.style.fontSize = (1.15 + Math.random() * 0.9) + 'rem';
+        layer.appendChild(particle);
+        window.setTimeout(() => particle.remove(), 3900);
+      }
+    }
+
+    function updateDakshinaMood(reply) {
+      const text = String(reply || '');
+      const angry = /\b(angry|mad|furious|annoyed|irritated|ugh|hate|pissed|fed up|frustrated|unbelievable)\b/i.test(text);
+      const happy = /\b(happy|yay|love|excited|awesome|cute|amazing|adorable|hehe|glad|lovely|perfect|yayyy)\b/i.test(text) || /❤️|💗|💖|💕|🥰|😍|✨/.test(text);
+      if (angry) {
+        dakshinaMood = 'angry';
+        dakshinaMoodScore = Math.max(5, dakshinaMoodScore - 24);
+      } else if (happy) {
+        dakshinaMood = 'happy';
+        dakshinaMoodScore = Math.min(100, dakshinaMoodScore + 13);
+      } else {
+        dakshinaMood = 'neutral';
+        dakshinaMoodScore = Math.round(dakshinaMoodScore * 0.72 + 58 * 0.28);
+      }
+      const fill = document.getElementById('mood-meter-fill');
+      const label = document.getElementById('mood-meter-label');
+      const face = document.getElementById('mood-face');
+      const track = document.getElementById('mood-meter-track');
+      if (fill) {
+        fill.style.width = dakshinaMoodScore + '%';
+        fill.style.background = dakshinaMood === 'angry'
+          ? 'linear-gradient(90deg,#f97316,#ef4444)'
+          : dakshinaMood === 'happy'
+            ? 'linear-gradient(90deg,#fb7185,#f9a8d4)'
+            : 'linear-gradient(90deg,#38bdf8,#a78bfa)';
+      }
+      if (label) label.textContent = (dakshinaMood === 'angry' ? 'a little annoyed' : dakshinaMood === 'happy' ? 'feeling happy' : 'chilling') + ' · ' + dakshinaMoodScore + '%';
+      if (face) face.textContent = dakshinaMood === 'angry' ? '😤' : dakshinaMood === 'happy' ? '🥰' : '🙂';
+      if (track) track.setAttribute('aria-valuenow', String(dakshinaMoodScore));
+      if (dakshinaMood === 'angry' || dakshinaMood === 'happy') spawnMoodParticles(dakshinaMood);
+    }
+
     function naturalTypingPause(text) {
       const value = String(text || '').trim();
       const words = value ? value.split(/\s+/).length : 1;
@@ -587,6 +672,7 @@ CODE AND TASKS:
         const replyText = parts.filter(part => part && typeof part.text === 'string').map(part => part.text).join('\n').trim();
         if (replyText) {
           // Only the explicit separator creates another bubble; normal newlines stay together.
+          updateDakshinaMood(replyText);
           const bubbles = replyText.split(/\s*---MESSAGE---\s*/).map(message => message.trim()).filter(Boolean);
           await deliverAssistantBubbles(currentChat, bubbles);
           statusAfterRequest = 'Ready · Shared model: ' + modelUsed + (modelUsed !== MODEL_NAME ? ' (backup)' : '');
