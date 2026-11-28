@@ -3,6 +3,7 @@ const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT = 8;
 const MAX_REQUEST_CHARS = 10 * 1024 * 1024;
 const MAX_IMAGE_BASE64_CHARS = 8 * 1024 * 1024;
+const MAX_OUTPUT_BASE64_CHARS = 12 * 1024 * 1024;
 const buckets = new Map();
 
 function json(payload, status = 200, headers = {}) {
@@ -136,7 +137,7 @@ export default async (request, context) => {
           : "Gemini returned text but no image. Try a clearer image request."
       }, 502);
     }
-    if (generatedImage.data.length > 12 * 1024 * 1024) {
+    if (generatedImage.data.length > MAX_OUTPUT_BASE64_CHARS) {
       return json({ message: "The generated image was too large to send. Try a simpler image prompt." }, 502);
     }
 
